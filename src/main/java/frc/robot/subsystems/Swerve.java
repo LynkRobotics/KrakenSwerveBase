@@ -28,8 +28,8 @@ public class Swerve extends SubsystemBase {
     public SwerveModule[] mSwerveMods;
     public Pigeon2 gyro;
 
-    private final ReentrantLock swerveModLock = new ReentrantLock();
-    private final Notifier odoNotifier;
+    // private final ReentrantLock swerveModLock = new ReentrantLock();
+    // private final Notifier odoNotifier;
 
     public Swerve() {
         gyro = new Pigeon2(Constants.Swerve.pigeonID, Constants.Swerve.CanBus);
@@ -39,8 +39,8 @@ public class Swerve extends SubsystemBase {
 
 
         boolean isFastOdo = Constants.Swerve.isOnCANivore;
-        odoNotifier = new Notifier(this::updateSwerveOdom);
-        odoNotifier.startPeriodic(isFastOdo ? 1.0 / 250.0 : 1.0 / 50.0); 
+        // odoNotifier = new Notifier(this::updateSwerveOdom);
+        // odoNotifier.startPeriodic(isFastOdo ? 1.0 / 250.0 : 1.0 / 50.0); 
 
 
 
@@ -70,11 +70,11 @@ public class Swerve extends SubsystemBase {
                                 );
         SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, Constants.Swerve.maxSpeed);
         
-        swerveModLock.lock();
+        // swerveModLock.lock();
         for(SwerveModule mod : mSwerveMods){
             mod.setDesiredState(swerveModuleStates[mod.moduleNumber], isOpenLoop);
         }
-        swerveModLock.unlock();
+        // swerveModLock.unlock();
     }    
 
     /* Used by SwerveControllerCommand in Auto */
@@ -89,11 +89,11 @@ public class Swerve extends SubsystemBase {
     public SwerveModuleState[] getModuleStates(){
         SwerveModuleState[] states = new SwerveModuleState[4];
 
-        swerveModLock.lock();
+        // swerveModLock.lock();
         for(SwerveModule mod : mSwerveMods){
             states[mod.moduleNumber] = mod.getState();
         }
-        swerveModLock.unlock();
+        // swerveModLock.unlock();
 
         return states;
     }
@@ -101,11 +101,11 @@ public class Swerve extends SubsystemBase {
     public SwerveModulePosition[] getModulePositions(){
         SwerveModulePosition[] positions = new SwerveModulePosition[4];
 
-        swerveModLock.lock();
+        // swerveModLock.lock();
         for(SwerveModule mod : mSwerveMods){
             positions[mod.moduleNumber] = mod.getPosition();
         }
-        swerveModLock.unlock();
+        // swerveModLock.unlock();
 
         return positions;
     }
@@ -141,11 +141,11 @@ public class Swerve extends SubsystemBase {
     public Command resetModulesToAbsolute(){
         return Commands.runOnce(
             () -> {
-                swerveModLock.lock();
+                // swerveModLock.lock();
                 for(SwerveModule mod : mSwerveMods){
                     mod.resetToAbsolute();
                 }
-                swerveModLock.unlock();
+                // swerveModLock.unlock();
             }, 
             this);
     }
@@ -158,12 +158,12 @@ public class Swerve extends SubsystemBase {
     public void periodic(){
         swerveOdometry.update(getGyroYaw(), getModulePositions());
 
-        swerveModLock.lock();
+        // swerveModLock.lock();
         for(SwerveModule mod : mSwerveMods){
             SmartDashboard.putNumber("Mod " + mod.moduleNumber + " CANcoder", mod.getCANcoder().getDegrees());
             SmartDashboard.putNumber("Mod " + mod.moduleNumber + " Angle", mod.getPosition().angle.getDegrees());
             SmartDashboard.putNumber("Mod " + mod.moduleNumber + " Velocity", mod.getState().speedMetersPerSecond);    
         }
-        swerveModLock.unlock();
+        // swerveModLock.unlock();
     }
 }
