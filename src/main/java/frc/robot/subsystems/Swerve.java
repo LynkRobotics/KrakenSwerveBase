@@ -17,6 +17,7 @@ import com.pathplanner.lib.config.ModuleConfig;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import com.pathplanner.lib.path.PathPlannerPath;
 
 import dev.doglog.DogLog;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -108,6 +109,28 @@ public class Swerve extends SubsystemBase {
             this // Reference to this subsystem to set requirements
         );
 
+    }
+
+    public Command auto() {
+        System.out.print("Trying to run auto in s_Swerve");
+        return PathCommand("DebugDrive");
+    }
+
+    private Command PathCommand(String pathName) {
+        Command pathCommand;
+        
+        try {
+            PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
+
+            pathCommand = AutoBuilder.followPath(path);
+            System.out.print("Successfully loaded path: " + pathName);
+            pathCommand.setName("Follow PathPlanner path \"" + pathName + "\"");
+        } catch (Exception exception) {
+            System.out.print("Error loading path: " + pathName);
+            pathCommand = null;
+        }
+
+        return pathCommand;
     }
 
     public void drive(Translation2d translation, double rotation, boolean fieldRelative, boolean isOpenLoop) {

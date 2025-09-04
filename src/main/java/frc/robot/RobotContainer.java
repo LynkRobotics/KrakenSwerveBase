@@ -1,5 +1,8 @@
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj.XboxController;
@@ -46,6 +49,7 @@ public class RobotContainer {
 
         // Configure the button bindings
         configureButtonBindings();
+        s_Swerve.setPose(new Pose2d(new Translation2d(7.110, 1.457), Rotation2d.kZero));
     }
 
     /**
@@ -65,7 +69,8 @@ public class RobotContainer {
      * @return the command to run in autonomous
      */
     public Command getAutonomousCommand() {
-        return null;
+        System.out.println("Running Auto");
+        return s_Swerve.auto();
     }
 
     
